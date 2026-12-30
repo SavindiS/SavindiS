@@ -1,14 +1,36 @@
-<h1 align="center">Hi 👋, I'm Savindi</h1>
-<h3 align="center">Welcome to my GitHub profile! I'm Savindi Samarakoon, a Data Science enthusiast with a passion for leveraging data to drive insights and solve complex problems. I am constantly expanding my skills and knowledge in the field of data science, and I am excited to share my journey with you through my project portfolio.</h3>
+<picture>
+  <source media="(max-width: 700px)" srcset="hero.svg?v=1798625073" />
+  <img src="hero-wide.svg?v=1798625073" width="100%" alt="Savindi Samarakoon: Aspiring Data Scientist from Kandy, Sri Lanka, Data Science undergraduate at SLIIT. Rippling ASCII surface plot beside weekly GitHub contributions." />
+</picture>
 
-- I’m currently learning **Numpy and Pandas**
+<a href="https://github.com/SavindiS?tab=repositories">
+<picture>
+  <source media="(max-width: 700px)" srcset="stats.svg?v=1798625073" />
+  <img src="stats-wide.svg?v=1798625073" width="100%" alt="Contributions in the last year, top languages across public repositories, and current streak" />
+</picture>
+</a>
 
-- How to reach me **savindi.smsp@gmail.com**
-
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://linkedin.com/in/www.linkedin.com/in/savindisamarakoon" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/linked-in-alt.svg" alt="www.linkedin.com/in/savindisamarakoon" height="30" width="40" /></a>
+<p align="center">
+  <a href="https://www.linkedin.com/in/savindisamarakoon"><img src="icons/linkedin.svg" width="44" alt="LinkedIn" /></a>
+  <a href="mailto:savindi.smsp@gmail.com"><img src="icons/mail.svg" width="44" alt="Email" /></a>
+  <a href="https://github.com/SavindiS"><img src="icons/github.svg" width="44" alt="GitHub" /></a>
 </p>
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://www.cprogramming.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/c/c-original.svg" alt="c" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://expressjs.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/express/express-original-wordmark.svg" alt="express" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://www.java.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg" alt="java" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mongodb/mongodb-original-wordmark.svg" alt="mongodb" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://nodejs.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original-wordmark.svg" alt="nodejs" width="40" height="40"/> </a> <a href="https://www.python.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/> </a> <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original-wordmark.svg" alt="react" width="40" height="40"/> </a> <a href="https://reactnative.dev/" target="_blank" rel="noreferrer"> <img src="https://reactnative.dev/img/header_logo.svg" alt="reactnative" width="40" height="40"/> </a> </p>
+<br />
+
+<details>
+<summary><b>&#x25B8; Selected Projects (5 public repos)</b></summary>
+
+<br />
+
+| Project | Description | Stack | Links |
+| :--- | :--- | :--- | :--- |
+| **Airbnb Market Intelligence** | End-to-end ETL pipeline, DuckDB star schema, EDA & hypothesis tests | `Python · DuckDB · Pandas · SciPy` | [Code](https://github.com/SavindiS/inside-airbnb-data-engineering) |
+| **VibeLanka** | Personality-driven Sri Lanka travel planner with Thompson Sampling RL | `React · Flask · Python · PostgreSQL` | [Code](https://github.com/SavindiS/Vibe-Lanka) |
+| **MERN Item Manager (Lab)** | Full-stack item management web app with Express REST API & React UI | `React · Express · MongoDB · Node.js` | [Code](https://github.com/SavindiS/WMT_LabTest) |
+| **Item Manager** | CRUD inventory application built with Vite React & Mongoose | `React · Express · MongoDB · Vite` | [Code](https://github.com/SavindiS/item-manager) |
+| **MERN Stack Prototype** | Full-stack MERN CRUD & API web application | `React · Express · MongoDB · Node.js` | [Code](https://github.com/SavindiS/WMT_test2) |
+
+</details>
+
+<p align="right"><sub>Last refreshed: Dec 30, 2026 · 10:04 UTC</sub></p>
