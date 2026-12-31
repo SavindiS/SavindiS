@@ -1,12 +1,12 @@
 <picture>
-  <source media="(max-width: 700px)" srcset="hero.svg?v=1798690866" />
-  <img src="hero-wide.svg?v=1798690866" width="100%" alt="Savindi Samarakoon: Aspiring Data Scientist from Kandy, Sri Lanka, Data Science undergraduate at SLIIT. Rippling ASCII surface plot beside weekly GitHub contributions." />
+  <source media="(max-width: 700px)" srcset="hero.svg?v=1798724408" />
+  <img src="hero-wide.svg?v=1798724408" width="100%" alt="Savindi Samarakoon: Aspiring Data Scientist from Kandy, Sri Lanka, Data Science undergraduate at SLIIT. Rippling ASCII surface plot beside weekly GitHub contributions." />
 </picture>
 
 <a href="https://github.com/SavindiS?tab=repositories">
 <picture>
-  <source media="(max-width: 700px)" srcset="stats.svg?v=1798690866" />
-  <img src="stats-wide.svg?v=1798690866" width="100%" alt="Contributions in the last year, top languages across public repositories, and current streak" />
+  <source media="(max-width: 700px)" srcset="stats.svg?v=1798724408" />
+  <img src="stats-wide.svg?v=1798724408" width="100%" alt="Contributions in the last year, top languages across public repositories, and current streak" />
 </picture>
 </a>
 
@@ -33,4 +33,4 @@
 
 </details>
 
-<p align="right"><sub>Last refreshed: Dec 31, 2026 · 04:21 UTC</sub></p>
+<p align="right"><sub>Last refreshed: Dec 31, 2026 · 13:40 UTC</sub></p>
