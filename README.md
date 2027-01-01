@@ -1,14 +1,20 @@
 <picture>
-  <source media="(max-width: 700px)" srcset="hero.svg?v=1798778354" />
-  <img src="hero-wide.svg?v=1798778354" width="100%" alt="Savindi Samarakoon: Aspiring Data Scientist from Kandy, Sri Lanka, Data Science undergraduate at SLIIT. Rippling ASCII surface plot beside weekly GitHub contributions." />
+  <source media="(max-width: 700px)" srcset="hero.svg?v=1798784594" />
+  <img src="hero-wide.svg?v=1798784594" width="100%" alt="Savindi Samarakoon: Aspiring Data Scientist from Kandy, Sri Lanka, Data Science undergraduate at SLIIT. Rippling ASCII surface plot beside weekly GitHub contributions." />
 </picture>
 
 <a href="https://github.com/SavindiS?tab=repositories">
 <picture>
-  <source media="(max-width: 700px)" srcset="stats.svg?v=1798778354" />
-  <img src="stats-wide.svg?v=1798778354" width="100%" alt="Contributions in the last year, top languages across public repositories, and current streak" />
+  <source media="(max-width: 700px)" srcset="stats.svg?v=1798784594" />
+  <img src="stats-wide.svg?v=1798784594" width="100%" alt="Contributions in the last year, top languages across public repositories, and current streak" />
 </picture>
 </a>
+
+<div align="center">
+
+[![SavindiS's contribution wave](https://timeline-readme.vercel.app/api/timeline?user=SavindiS&theme=grape&cell=3&speed=34&smooth=1.7&rider=flag&border=1)](https://timeline-readme.vercel.app)
+
+</div>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/savindisamarakoon"><img src="icons/linkedin.svg" width="44" alt="LinkedIn" /></a>
@@ -33,4 +39,4 @@
 
 </details>
 
-<p align="right"><sub>Last refreshed: Jan 01, 2027 · 04:39 UTC</sub></p>
+<p align="right"><sub>Last refreshed: Jan 01, 2027 · 06:23 UTC</sub></p>

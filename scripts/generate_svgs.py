@@ -17,11 +17,36 @@ ABOUT_LINES = [
     "Data engineering, analytics &amp; ML apps.",
 ]
 NOW_PROMPT = "savindi.now()"
-NOW_COMMENT = "building data pipelines &amp; VibeLanka"
+NOW_COMMENT = 'building data pipelines &amp; VibeLanka'
 
 LINKEDIN_URL = "https://www.linkedin.com/in/savindisamarakoon"
 EMAIL_URL = "mailto:savindi.smsp@gmail.com"
 GITHUB_URL = f"https://github.com/{USERNAME}"
+TIMELINE_WAVE_MD = (
+    "[![SavindiS's contribution wave]"
+    "(https://timeline-readme.vercel.app/api/timeline"
+    "?user=SavindiS&theme=grape&cell=3&speed=34&smooth=1.7&rider=flag&border=1)]"
+    "(https://timeline-readme.vercel.app)"
+)
+
+# Dark Magenta / Violet / Pink Analytics Palette
+BG = "#08070d"
+PANEL = "#0e0b16"
+CARD_BG = "#110d1b"
+LINE = "#261e36"
+DIM = "#877d9c"
+MID = "#544a68"
+TEXT = "#d6d0e6"
+WHITE = "#f5f3ff"
+
+ACC = "#e845f5"    # primary neon magenta-pink
+ACC2 = "#a855f7"   # vivid violet
+ACC3 = "#f43f8e"   # hot rose pink
+ACC4 = "#818cf8"   # periwinkle indigo
+ACC_GLOW = "#ff66f7"
+
+MONO = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace"
+CH = 0.602
 
 # Curated metadata for Savindi's public repositories
 REPO_META = {
@@ -66,12 +91,12 @@ PRIORITY_REPOS = [
 ]
 
 LANG_COLORS = [
-    "#6ee7c8",  # mint-cyan (top language)
-    "#38bdf8",  # sky blue
-    "#818cf8",  # indigo/purple
-    "#64748b",  # muted slate blue
-    "#475569",  # deeper slate
-    "#334155",  # other
+    ACC,       # primary neon magenta
+    ACC2,      # vivid violet
+    ACC3,      # hot rose pink
+    ACC4,      # periwinkle indigo
+    "#64587a", # muted plum
+    "#3a304d", # other
 ]
 
 BASE_HEADERS = {
@@ -149,7 +174,6 @@ def fetch_contributions():
     active_days = sum(1 for _, c in days if c > 0)
     best_day_date, best_day_count = max(days, key=lambda x: x[1]) if days else ("", 0)
 
-    # Current streak (allow today to be 0 if yesterday had commits)
     cur_streak = 0
     for i, (_, c) in enumerate(reversed(days)):
         if c > 0:
@@ -197,272 +221,364 @@ def fetch_contributions():
     }
 
 
-def lerp_hex(c1, c2, t):
-    t = max(0.0, min(1.0, t))
-    r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
-    r2, g2, b2 = int(c2[1:3], 16), int(c2[3:5], 16), int(c2[5:7], 16)
-    return f"#{int(r1+(r2-r1)*t):02x}{int(g1+(g2-g1)*t):02x}{int(b1+(b2-b1)*t):02x}"
+# ---------------------------------------------------------------- SVG helpers
+
+def svg_text(x, y, s, fill=TEXT, size=13, weight=None, anchor=None, extra=""):
+    a = f' font-weight="{weight}"' if weight else ""
+    a += f' text-anchor="{anchor}"' if anchor else ""
+    return f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" font-size="{size}"{a}{extra}>{s}</text>'
 
 
-def build_ascii_surface_svg(origin_x, origin_y, cols=62, rows=26, char_w=5.5, char_h=7.8, font_size=9.0):
-    """
-    Generate a 3D rippling ASCII surface plot (with z-buffer occlusion and
-    indigo -> cyan -> mint gradient coloring) matching the hero terminal aesthetic.
-    """
-    chars = " .:-=+*#%X"
-    grid = [[" " for _ in range(cols)] for _ in range(rows)]
-    zcol = [[None for _ in range(cols)] for _ in range(rows)]
-    depth = [[-1e9 for _ in range(cols)] for _ in range(rows)]
-
-    steps = 135
-    for i in range(steps):
-        u = (i / (steps - 1)) * 2.0 - 1.0
-        for j in range(steps):
-            v = (j / (steps - 1)) * 2.0 - 1.0
-            r2 = u * u * 0.92 + v * v * 1.08
-            if r2 > 1.04:
-                continue
-            r = math.sqrt(r2)
-            z = (
-                0.56 * math.sin(u * 3.8 + 0.4) * math.cos(v * 2.6 - 0.3)
-                + 0.48 * math.cos(r * 4.8 - 0.6) * math.exp(-r2 * 0.95)
-                + 0.30 * math.exp(-((u + 0.34) ** 2 + (v + 0.28) ** 2) * 3.4)
-                - 0.22 * math.exp(-((u - 0.38) ** 2 + (v - 0.16) ** 2) * 3.2)
-            )
-            angle_y = -0.38
-            angle_x = 0.72
-            x1 = u * math.cos(angle_y) - v * math.sin(angle_y)
-            y1 = u * math.sin(angle_y) + v * math.cos(angle_y)
-
-            sy = y1 * math.cos(angle_x) - z * math.sin(angle_x)
-            sz = y1 * math.sin(angle_x) + z * math.cos(angle_x)
-
-            cx = int(round((x1 * 0.46 + 0.50) * (cols - 1)))
-            cy = int(round((sy * 0.44 + 0.52) * (rows - 1)))
-            if 0 <= cx < cols and 0 <= cy < rows:
-                if sz > depth[cy][cx]:
-                    depth[cy][cx] = sz
-                    norm_z = max(0.0, min(1.0, (z + 0.68) / 1.48))
-                    idx = int(norm_z * (len(chars) - 1))
-                    ridge = 1 if abs((z * 4.2) % 1.0 - 0.5) > 0.35 else 0
-                    idx = min(len(chars) - 1, max(1, idx + ridge))
-                    grid[cy][cx] = chars[idx]
-
-                    wave_tint = max(0.0, min(1.0, 0.58 - u * 0.38 - v * 0.30))
-                    if norm_z > 0.74:
-                        color = lerp_hex("#4ad8c4", "#8ef7de", (norm_z - 0.74) / 0.26)
-                    elif wave_tint > 0.64 and z > 0.05:
-                        color = lerp_hex("#527ed1", "#8c72f7", (wave_tint - 0.64) / 0.36)
-                    elif norm_z > 0.44:
-                        color = lerp_hex("#2d8ba3", "#58cdb9", (norm_z - 0.44) / 0.30)
-                    else:
-                        color = lerp_hex("#1c4158", "#2f7a92", norm_z / 0.44)
-                    zcol[cy][cx] = color
-
-    lines = []
-    for r in range(rows):
-        if all(c == " " for c in grid[r]):
-            continue
-        spans = []
-        cur_color = None
-        buf = []
-        for c_idx in range(cols):
-            ch = grid[r][c_idx]
-            col = zcol[r][c_idx] or "#24495e"
-            if ch == " ":
-                col = cur_color or "#24495e"
-            if col != cur_color and buf:
-                text_seg = html.escape("".join(buf))
-                spans.append(f'<tspan fill="{cur_color}">{text_seg}</tspan>')
-                buf = []
-            cur_color = col
-            buf.append(ch)
-        if buf:
-            text_seg = html.escape("".join(buf))
-            spans.append(f'<tspan fill="{cur_color}">{text_seg}</tspan>')
-        y_px = origin_y + r * char_h
-        lines.append(
-            f'  <text x="{origin_x:.1f}" y="{y_px:.1f}" xml:space="preserve" '
-            f'font-family="\'SFMono-Regular\', Consolas, \'Liberation Mono\', Menlo, monospace" '
-            f'font-size="{font_size}" letter-spacing="0.15">{"".join(spans)}</text>'
-        )
-    return "\n".join(lines)
+def rise(inner, begin, dy=10, dur=0.6):
+    """Fade in while sliding up."""
+    return (
+        f'<g opacity="0" transform="translate(0 {dy})">{inner}'
+        f'<animate attributeName="opacity" to="1" begin="{begin:.2f}s" dur="{dur}s" fill="freeze"/>'
+        f'<animateTransform attributeName="transform" type="translate" to="0 0" begin="{begin:.2f}s" '
+        f'dur="{dur}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/></g>'
+    )
 
 
-def smooth_area_paths(values, x0, y0, width, height):
-    """Build smooth cubic-bezier area chart path & line path using sqrt scale."""
-    n = len(values)
-    if n == 0:
-        return "", ""
-    scaled = [math.sqrt(max(0, v)) for v in values]
-    smooth = []
+def typed_line(x, y, s, size, begin, cps=28):
+    n = len(s)
+    dur = max(0.4, n / cps)
+    w = n * size * CH
+    kt = ";".join(f"{k/n:.4f}" for k in range(n + 1))
+    vals = ";".join(f"{k*size*CH:.1f}" for k in range(n)) + f";{w+2:.1f}"
+    return (
+        f'<clipPath id="tp"><rect x="{x}" y="{y-size}" width="0" height="{size*1.5}">'
+        f'<animate attributeName="width" begin="{begin:.2f}s" dur="{dur:.2f}s" calcMode="discrete" keyTimes="{kt}" values="{vals}" fill="freeze"/>'
+        f'</rect></clipPath>'
+        f'<text x="{x}" y="{y}" fill="{TEXT}" font-size="{size}" xml:space="preserve" clip-path="url(#tp)">{html.escape(s)}</text>'
+        f'<rect x="{x}" y="{y-size+2}" width="{size*CH*0.9:.1f}" height="{size}" fill="{ACC}" opacity="0">'
+        f'<animate attributeName="x" begin="{begin:.2f}s" dur="{dur:.2f}s" calcMode="discrete" keyTimes="{kt}" '
+        f'values="{";".join(f"{x + k*size*CH:.1f}" for k in range(n + 1))}" fill="freeze"/>'
+        f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" begin="{begin:.2f}s" repeatCount="indefinite"/></rect>'
+    )
+
+
+# ---------------------------------------------------------------- Animated ASCII surface
+
+RAMP = " .,:-=+*#%@"
+PEAK = 1.75
+LOOP = 32
+
+
+def _surface(x, y, t):
+    return (
+        0.95 * math.sin(0.85 * x + t)
+        + 0.75 * math.cos(0.65 * y - t)
+        + 0.45 * math.sin(0.55 * (x + y) + 2 * t)
+    ) * 1.7 * math.exp(-(x * x + y * y) / 60)
+
+
+def _project(t, amp, n, yaw=0.62, pitch=0.62, span=7.0):
+    cy, sy_ = math.cos(yaw), math.sin(yaw)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    lx, ly, lz = -0.45, 0.35, 0.82
+    ll = math.sqrt(lx * lx + ly * ly + lz * lz)
+    lx, ly, lz = lx / ll, ly / ll, lz / ll
+    D, e = 22.0, 1e-3
     for i in range(n):
-        w_sum = 0.0
-        v_sum = 0.0
-        for k, wt in [(-2, 0.08), (-1, 0.22), (0, 0.40), (1, 0.22), (2, 0.08)]:
-            idx = max(0, min(n - 1, i + k))
-            v_sum += scaled[idx] * wt
-            w_sum += wt
-        smooth.append(v_sum / w_sum)
-    max_sm = max(smooth) if max(smooth) > 0 else 1.0
+        x = -span + 2 * span * i / (n - 1)
+        for j in range(n):
+            y = -span + 2 * span * j / (n - 1)
+            if x * x + y * y > span * span:
+                continue
+            z = amp * _surface(x, y, t)
+            fx = amp * (_surface(x + e, y, t) - _surface(x - e, y, t)) / (2 * e)
+            fy = amp * (_surface(x, y + e, t) - _surface(x, y - e, t)) / (2 * e)
+            x1 = x * cy - y * sy_
+            y1 = x * sy_ + y * cy
+            dep = y1 * cp - z * sp + D
+            nl = math.sqrt(fx * fx + fy * fy + 1)
+            lum = (-fx * lx - fy * ly + lz) / nl
+            lum = max(0.0, min(1.0, lum * 0.8 + (z + 3) * 0.05))
+            yield x1 / dep, (z * cp + y1 * sp) / dep, dep, z, lum
 
-    pts = []
-    for i, val in enumerate(smooth):
-        px = x0 + (i / max(1, n - 1)) * width
-        py = y0 + height - (val / max_sm) * (height - 16) - 3
-        pts.append((px, py))
 
-    line_d = f"M {pts[0][0]:.2f} {pts[0][1]:.2f}"
+def _fit(cols, rows, aspect):
+    xs, ys = [], []
+    for i in range(0, LOOP, 2):
+        for sx, sy, *_ in _project(i * 2 * math.pi / LOOP, 1.0, 50):
+            xs.append(sx)
+            ys.append(sy)
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    scale = min((cols - 2) / (x1 - x0), (rows - 1) / ((y1 - y0) * aspect))
+    ou = (cols - (x1 - x0) * scale) / 2 - x0 * scale
+    ov = (rows - (y1 - y0) * scale * aspect) / 2 + y1 * scale * aspect
+    return scale, ou, ov, aspect
+
+
+def _render(t, amp, cols, rows, fitted):
+    scale, ou, ov, aspect = fitted
+    depth = [[1e9] * cols for _ in range(rows)]
+    out = [[" "] * cols for _ in range(rows)]
+    hgt = [[0.0] * cols for _ in range(rows)]
+    for sx, sy, dep, z, lum in _project(t, amp, 180):
+        u = int(ou + sx * scale)
+        v = int(ov - sy * scale * aspect)
+        if 0 <= u < cols and 0 <= v < rows and dep < depth[v][u]:
+            depth[v][u] = dep
+            out[v][u] = RAMP[1 + int(lum * (len(RAMP) - 2))]
+            hgt[v][u] = z
+    return out, hgt
+
+
+def ascii_wave(x, y, cols, rows, fs, begin):
+    """Animated rippling ASCII surface with flowing magenta/violet/rose gradient."""
+    cw, lh = fs * CH, fs * 1.02
+    width = cols * cw
+    fitted = _fit(cols, rows, CH / 1.02)
+    chars, hgt = _render(0.9, 1.0, cols, rows, fitted)
+    mid = y + rows * lh / 2
+    filled = [r for r in range(rows) if "".join(chars[r]).strip()]
+    first, last = filled[0], filled[-1]
+
+    def row_text(line, ry):
+        body = line.strip()
+        if not body:
+            return ""
+        lead = len(line) - len(line.lstrip())
+        return (
+            f'<text x="{x + lead*cw:.1f}" y="{ry:.1f}" textLength="{len(body)*cw:.1f}" '
+            f'xml:space="preserve">{html.escape(body)}</text>'
+        )
+
+    steps = 16
+    wave_dur = 4.8
+    out = []
+    for r in filled:
+        ry = y + (r + 1) * lh
+        lo = "".join(" " if hgt[r][k] > PEAK else c for k, c in enumerate(chars[r]))
+        hi = "".join(c if hgt[r][k] > PEAK else " " for k, c in enumerate(chars[r]))
+        depth = (r - first) / max(last - first, 1)
+        opacity = 1 - depth * 0.45
+        phase = r * 0.42
+        amp = 2.2 + 1.6 * math.sin(r * 0.21)
+        vals = ";".join(f"0 {amp * math.sin(2*math.pi*k/steps + phase):.2f}" for k in range(steps + 1))
+        start = begin + abs(ry - mid) / (rows * lh) * 0.9
+        out.append(
+            f'<g opacity="0" transform="translate(0 {mid - ry:.1f})">'
+            f'<animate attributeName="opacity" to="{opacity:.2f}" begin="{start:.2f}s" dur="0.5s" fill="freeze"/>'
+            f'<animateTransform attributeName="transform" type="translate" to="0 0" begin="{start:.2f}s" '
+            f'dur="1.1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1"/>'
+            f'<g><animateTransform attributeName="transform" type="translate" values="{vals}" '
+            f'dur="{wave_dur}s" begin="{begin + 1.4:.2f}s" repeatCount="indefinite"/>'
+            f'<g fill="url(#flow)">{row_text(lo, ry)}</g><g fill="{ACC_GLOW}">{row_text(hi, ry)}</g></g></g>'
+        )
+    defs = (
+        f'<linearGradient id="flow" x1="{x:.0f}" y1="0" x2="{x + width:.0f}" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">'
+        f'<stop offset="0" stop-color="{ACC4}"/><stop offset="0.3" stop-color="{ACC2}"/>'
+        f'<stop offset="0.5" stop-color="{ACC}"/><stop offset="0.7" stop-color="{ACC3}"/>'
+        f'<stop offset="1" stop-color="{ACC4}"/>'
+        f'<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="{width:.0f} 0" '
+        f'dur="7s" begin="{begin:.2f}s" repeatCount="indefinite"/></linearGradient>'
+    )
+    return defs, f'<g font-size="{fs}">{"".join(out)}</g>'
+
+
+# ---------------------------------------------------------------- Timeline area chart
+
+def _smooth_path(pts):
+    d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
     for i in range(len(pts) - 1):
-        p0 = pts[max(0, i - 1)]
-        p1 = pts[i]
-        p2 = pts[i + 1]
-        p3 = pts[min(len(pts) - 1, i + 2)]
-        c1x = p1[0] + (p2[0] - p0[0]) / 6.0
-        c1y = max(y0 + 4, min(y0 + height, p1[1] + (p2[1] - p0[1]) / 6.0))
-        c2x = p2[0] - (p3[0] - p1[0]) / 6.0
-        c2y = max(y0 + 4, min(y0 + height, p2[1] - (p3[1] - p1[1]) / 6.0))
-        line_d += f" C {c1x:.2f} {c1y:.2f}, {c2x:.2f} {c2y:.2f}, {p2[0]:.2f} {p2[1]:.2f}"
-
-    area_d = line_d + f" L {pts[-1][0]:.2f} {y0 + height:.2f} L {pts[0][0]:.2f} {y0 + height:.2f} Z"
-    return line_d, area_d
+        p0, p1, p2 = pts[max(i - 1, 0)], pts[i], pts[i + 1]
+        p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
+    return d
 
 
-def generate_hero_wide(contrib):
-    w, h = 900, 408
-    ascii_svg = build_ascii_surface_svg(origin_x=64, origin_y=120, cols=62, rows=26, char_w=5.5, char_h=7.6, font_size=9.1)
-    line_d, area_d = smooth_area_paths(contrib["weekly"], x0=472, y0=197, width=368, height=96)
-    total_str = f"{contrib['total']:,}"
-    raw_prompt_plain = f"> {NOW_PROMPT} # {html.unescape(NOW_COMMENT)}"
-    cursor_x = 38 + len(raw_prompt_plain) * 7.52 + 6
-    now_str = f'&gt; {NOW_PROMPT} <tspan fill="#5c6672"># {NOW_COMMENT}</tspan>'
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{DISPLAY_NAME}: GitHub profile terminal overview">
-  <defs>
-    <style>
-      .mono {{ font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }}
-      .cursor {{ animation: blink 1.15s steps(2, start) infinite; }}
-      @keyframes blink {{ 0%, 55% {{ opacity: 1; }} 56%, 100% {{ opacity: 0.12; }} }}
-    </style>
-    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4de8c2" stop-opacity="0.46"/>
-      <stop offset="65%" stop-color="#2da694" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#0b181b" stop-opacity="0.0"/>
-    </linearGradient>
-    <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060c12"/>
-      <stop offset="100%" stop-color="#04070b"/>
-    </linearGradient>
-    <filter id="glowLine" x="-5%" y="-20%" width="110%" height="140%">
-      <feGaussianBlur stdDeviation="2.0" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-
-  <!-- Outer Terminal Window -->
-  <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="#0b0f14" stroke="#222a35" stroke-width="1.2"/>
-
-  <!-- Title bar -->
-  <circle cx="24" cy="22" r="5.5" fill="#ff5f57"/>
-  <circle cx="42" cy="22" r="5.5" fill="#febc2e"/>
-  <circle cx="60" cy="22" r="5.5" fill="#28c840"/>
-  <text x="{w/2}" y="26" text-anchor="middle" class="mono" font-size="11.5" fill="#6e7985">~/{USERNAME}</text>
-  <line x1="1" y1="40" x2="{w-1}" y2="40" stroke="#1b222c" stroke-width="1"/>
-
-  <!-- Main inner panel -->
-  <rect x="20" y="56" width="{w-40}" height="284" rx="9" fill="url(#bgGlow)" stroke="#1b222c" stroke-width="1"/>
-
-  <!-- Vertical divider -->
-  <line x1="450" y1="78" x2="450" y2="320" stroke="#1a222c" stroke-width="1"/>
-
-  <!-- Left column: Name + ASCII Surface + Stack -->
-  <text x="235" y="96" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#f0f6fc" letter-spacing="0.4">{DISPLAY_NAME}</text>
-{ascii_svg}
-  <text x="235" y="324" text-anchor="middle" class="mono" font-size="10.5" fill="#687686" letter-spacing="0.6">{TAGLINE}</text>
-
-  <!-- Right column: About -->
-  <text x="472" y="92" class="mono" font-size="12" font-weight="700" fill="#f0f6fc">About</text>
-  <text x="472" y="114" class="mono" font-size="11.5" fill="#a8b3bf">{ABOUT_LINES[0]}</text>
-  <text x="472" y="133" class="mono" font-size="11.5" fill="#a8b3bf">{ABOUT_LINES[1]}</text>
-  <text x="472" y="152" class="mono" font-size="11.5" fill="#a8b3bf">{ABOUT_LINES[2]}</text>
-
-  <!-- Right column: Contributions curve -->
-  <text x="472" y="182" class="mono" font-size="12" font-weight="700" fill="#f0f6fc">Contributions</text>
-  <text x="840" y="182" text-anchor="end" class="mono" font-size="11.5" fill="#7f8c99">{total_str} this year</text>
-
-  <rect x="466" y="191" width="380" height="106" rx="7" fill="#060a0f" stroke="#1a222c" stroke-width="1"/>
-  <!-- Dotted horizontal guides -->
-  <line x1="472" y1="218" x2="840" y2="218" stroke="#182029" stroke-width="1" stroke-dasharray="2 4"/>
-  <line x1="472" y1="244" x2="840" y2="244" stroke="#182029" stroke-width="1" stroke-dasharray="2 4"/>
-  <line x1="472" y1="270" x2="840" y2="270" stroke="#182029" stroke-width="1" stroke-dasharray="2 4"/>
-
-  <path d="{area_d}" fill="url(#areaGrad)"/>
-  <path d="{line_d}" fill="none" stroke="#5be6c8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="url(#glowLine)"/>
-
-  <text x="472" y="324" class="mono" font-size="10.2" fill="#5c6773">52 weeks · square-root scale</text>
-  <text x="840" y="324" text-anchor="end" class="mono" font-size="10.2" fill="#5c6773">updated every 6h</text>
-
-  <!-- Prompt bar -->
-  <rect x="20" y="352" width="{w-40}" height="38" rx="8" fill="#060a0f" stroke="#1b222c" stroke-width="1"/>
-  <text x="38" y="375" class="mono" font-size="12.5" fill="#e6edf3">{now_str}</text>
-  <rect class="cursor" x="{cursor_x:.1f}" y="363" width="8.5" height="16" rx="1" fill="#2de8ba"/>
-</svg>
-'''
+def timeline_chart(x, y, w, h, weekly, total, t0):
+    sm = [(weekly[max(i - 1, 0)] + 2 * weekly[i] + weekly[min(i + 1, len(weekly) - 1)]) / 4 for i in range(len(weekly))]
+    top = max(sm) or 1
+    pad = 12
+    pts = [
+        (x + pad + i * (w - 2 * pad) / (len(weekly) - 1), y + h - pad - math.sqrt(v / top) * (h - 2 * pad))
+        for i, v in enumerate(sm)
+    ]
+    line = _smooth_path(pts)
+    area = line + f" L{pts[-1][0]:.1f},{y+h-pad} L{pts[0][0]:.1f},{y+h-pad} Z"
+    peak = max(range(len(weekly)), key=weekly.__getitem__)
+    px, py = pts[peak]
+    g = [
+        f'<linearGradient id="ar" x1="0" y1="{y}" x2="0" y2="{y+h}" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{ACC}" stop-opacity="0.40"/>'
+        f'<stop offset="0.6" stop-color="{ACC2}" stop-opacity="0.14"/>'
+        f'<stop offset="1" stop-color="{ACC2}" stop-opacity="0"/></linearGradient>',
+        f'<linearGradient id="lineGrad" x1="{x}" y1="0" x2="{x+w}" y2="0" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{ACC2}"/><stop offset="0.55" stop-color="{ACC}"/><stop offset="1" stop-color="{ACC3}"/></linearGradient>',
+        f'<clipPath id="rv"><rect x="{x}" y="{y}" width="0" height="{h}">'
+        f'<animate attributeName="width" to="{w}" begin="{t0:.2f}s" dur="2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1"/></rect></clipPath>',
+        f'<rect x="{x+0.5}" y="{y+0.5}" width="{w-1}" height="{h-1}" rx="7" fill="{BG}" stroke="{LINE}"/>',
+    ]
+    for k in range(1, 4):
+        gy = y + pad + k * (h - 2 * pad) / 4
+        g.append(f'<line x1="{x+pad}" y1="{gy:.1f}" x2="{x+w-pad}" y2="{gy:.1f}" stroke="{LINE}" stroke-dasharray="2 4"/>')
+    g.append(
+        f'<g clip-path="url(#rv)"><path d="{area}" fill="url(#ar)"/>'
+        f'<path d="{line}" fill="none" stroke="url(#lineGrad)" stroke-width="2" stroke-linejoin="round" filter="url(#magentaGlow)"/></g>'
+    )
+    g.append(
+        f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="{ACC_GLOW}" opacity="0">'
+        f'<animate attributeName="opacity" to="1" begin="{t0 + 2:.2f}s" dur="0.3s" fill="freeze"/></circle>'
+        f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="none" stroke="{ACC}" opacity="0">'
+        f'<animate attributeName="r" values="4;13" dur="2s" begin="{t0 + 2.1:.2f}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/>'
+        f'<animate attributeName="opacity" values="0.85;0" dur="2s" begin="{t0 + 2.1:.2f}s" repeatCount="indefinite"/></circle>'
+    )
+    anchor = "end" if px > x + w * 0.7 else "start"
+    lx = px - 10 if anchor == "end" else px + 10
+    g.append(rise(svg_text(lx, py + 4, f"peak · {weekly[peak]}/wk", ACC_GLOW, 11, anchor=anchor), t0 + 2.1, dy=4))
+    return "".join(g), total
 
 
-def generate_hero_mobile(contrib):
-    w, h = 460, 582
-    ascii_svg = build_ascii_surface_svg(origin_x=52, origin_y=110, cols=62, rows=26, char_w=5.7, char_h=7.2, font_size=8.6)
-    line_d, area_d = smooth_area_paths(contrib["weekly"], x0=42, y0=408, width=376, height=84)
-    total_str = f"{contrib['total']:,}"
-    m_prompt_plain = f"> {NOW_PROMPT} # Kandy, SL"
-    m_cursor_x = 32 + len(m_prompt_plain) * 6.95 + 5
+def generate_hero(contrib, narrow=False):
+    if narrow:
+        w = 720
+        L = dict(
+            panel=(24, 64, 672, 752), name=(360, 104), art=(60, 116, 90, 26, 9.5), stack=(360, 404),
+            div=("h", 428), about=(48, 462), chart=(48, 606, 624, 150), chart_head=590, foot=780, prompt=864,
+        )
+    else:
+        w = 1128
+        L = dict(
+            panel=(24, 64, 1080, 376), name=(272, 108), art=(50, 122, 80, 27, 9.2), stack=(272, 414),
+            div=("v", 528), about=(568, 108), chart=(568, 262, 512, 132), chart_head=244, foot=416, prompt=478,
+        )
+    px_, py_, pw, ph = L["panel"]
+    h = L["prompt"] + 52
+    art_defs, art = ascii_wave(*L["art"], 0.3)
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{DISPLAY_NAME}: GitHub profile terminal overview">
-  <defs>
-    <style>
-      .mono {{ font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }}
-      .cursor {{ animation: blink 1.15s steps(2, start) infinite; }}
-      @keyframes blink {{ 0%, 55% {{ opacity: 1; }} 56%, 100% {{ opacity: 0.12; }} }}
-    </style>
-    <linearGradient id="areaGradM" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4de8c2" stop-opacity="0.46"/>
-      <stop offset="100%" stop-color="#0b181b" stop-opacity="0.0"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="#0b0f14" stroke="#222a35" stroke-width="1.2"/>
-  <circle cx="22" cy="21" r="5" fill="#ff5f57"/>
-  <circle cx="38" cy="21" r="5" fill="#febc2e"/>
-  <circle cx="54" cy="21" r="5" fill="#28c840"/>
-  <text x="{w/2}" y="25" text-anchor="middle" class="mono" font-size="11" fill="#6e7985">~/{USERNAME}</text>
-  <line x1="1" y1="38" x2="{w-1}" y2="38" stroke="#1b222c" stroke-width="1"/>
+    defs = (
+        art_defs
+        + f'<radialGradient id="heroGlow" cx="12%" cy="14%" r="65%">'
+        f'<stop offset="0%" stop-color="{ACC2}" stop-opacity="0.22"/>'
+        f'<stop offset="45%" stop-color="{ACC}" stop-opacity="0.07"/>'
+        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/></radialGradient>'
+        f'<filter id="magentaGlow" x="-10%" y="-25%" width="120%" height="150%">'
+        f'<feGaussianBlur stdDeviation="2.2" result="blur"/>'
+        f'<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    )
 
-  <rect x="16" y="52" width="{w-32}" height="468" rx="9" fill="#05090e" stroke="#1b222c" stroke-width="1"/>
-  <text x="{w/2}" y="86" text-anchor="middle" class="mono" font-size="16" font-weight="700" fill="#f0f6fc">{DISPLAY_NAME}</text>
-{ascii_svg}
-  <text x="{w/2}" y="302" text-anchor="middle" class="mono" font-size="10.5" fill="#687686">{TAGLINE}</text>
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{MONO}" role="img" aria-label="{DISPLAY_NAME}: GitHub profile terminal overview">',
+        f"<defs>{defs}</defs>",
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="14" fill="{PANEL}" stroke="{LINE}"/>',
+        f'<path d="M1,44 H{w-1}" stroke="{LINE}"/>',
+    ]
+    for i, c in enumerate(("#ff5f57", "#febc2e", "#28c840")):
+        out.append(f'<circle cx="{24 + i*20}" cy="22" r="6" fill="{c}" opacity="0.88"/>')
+    out.append(svg_text(w / 2, 27, f"~/{USERNAME}", DIM, 13, anchor="middle"))
 
-  <line x1="34" y1="316" x2="{w-34}" y2="316" stroke="#1a222c" stroke-width="1"/>
-  <text x="36" y="338" class="mono" font-size="11.5" font-weight="700" fill="#f0f6fc">About</text>
-  <text x="36" y="356" class="mono" font-size="10.8" fill="#a8b3bf">{ABOUT_LINES[0]}</text>
-  <text x="36" y="372" class="mono" font-size="10.8" fill="#a8b3bf">{ABOUT_LINES[1]}</text>
+    out.append(f'<rect x="{px_+0.5}" y="{py_+0.5}" width="{pw-1}" height="{ph-1}" rx="10" fill="{BG}" stroke="{LINE}"/>')
+    out.append(f'<rect x="{px_+0.5}" y="{py_+0.5}" width="{pw-1}" height="{ph-1}" rx="10" fill="url(#heroGlow)"/>')
 
-  <text x="36" y="398" class="mono" font-size="11.5" font-weight="700" fill="#f0f6fc">Contributions</text>
-  <text x="{w-36}" y="398" text-anchor="end" class="mono" font-size="10.8" fill="#7f8c99">{total_str} this year</text>
-  <rect x="36" y="406" width="388" height="88" rx="6" fill="#060a0f" stroke="#1a222c" stroke-width="1"/>
-  <path d="{area_d}" fill="url(#areaGradM)"/>
-  <path d="{line_d}" fill="none" stroke="#5be6c8" stroke-width="2" stroke-linejoin="round"/>
-  <text x="36" y="510" class="mono" font-size="9.5" fill="#5c6773">52 weeks · sqrt scale</text>
-  <text x="{w-36}" y="510" text-anchor="end" class="mono" font-size="9.5" fill="#5c6773">updated every 6h</text>
+    nx, ny = L["name"]
+    out.append(rise(svg_text(nx, ny, DISPLAY_NAME, WHITE, 20, 700, "middle"), 0.2))
+    out.append(art)
+    sx, sy = L["stack"]
+    out.append(rise(svg_text(sx, sy, html.escape(TAGLINE), DIM, 12, anchor="middle"), 1.3))
 
-  <rect x="16" y="530" width="{w-32}" height="36" rx="8" fill="#060a0f" stroke="#1b222c" stroke-width="1"/>
-  <text x="32" y="552" class="mono" font-size="11.5" fill="#e6edf3">&gt; {NOW_PROMPT} <tspan fill="#5c6672"># Kandy, SL</tspan></text>
-  <rect class="cursor" x="{m_cursor_x:.1f}" y="541" width="8" height="15" rx="1" fill="#2de8ba"/>
-</svg>
-'''
+    kind, pos = L["div"]
+    if kind == "v":
+        out.append(f'<line x1="{pos}" y1="{py_+28}" x2="{pos}" y2="{py_+ph-28}" stroke="{LINE}"/>')
+    else:
+        out.append(f'<line x1="{px_+24}" y1="{pos}" x2="{px_+pw-24}" y2="{pos}" stroke="{LINE}"/>')
+
+    ax, ay = L["about"]
+    cx, cy, cw, chh = L["chart"]
+    out.append(rise(svg_text(ax, ay, "About", WHITE, 15, 700), 0.5))
+    for i, line in enumerate(ABOUT_LINES):
+        out.append(rise(svg_text(ax, ay + 32 + i * 26, line, TEXT, 14), 0.65 + i * 0.12))
+    if kind == "v":
+        out.append(f'<line x1="{ax}" y1="{ay + 108}" x2="{cx+cw}" y2="{ay + 108}" stroke="{LINE}"/>')
+
+    chart, total = timeline_chart(cx, cy, cw, chh, contrib["weekly"], contrib["total"], 1.1)
+    out.append(
+        rise(
+            svg_text(cx, L["chart_head"], "Contributions", WHITE, 15, 700)
+            + svg_text(cx + cw, L["chart_head"], f"{total:,} this year", DIM, 13, anchor="end"),
+            0.9,
+        )
+    )
+    out.append(chart)
+    out.append(
+        rise(
+            svg_text(cx, L["foot"], "52 weeks · square-root scale", MID, 11)
+            + svg_text(cx + cw, L["foot"], "updated every 6h", MID, 11, anchor="end"),
+            1.6,
+        )
+    )
+
+    pr = L["prompt"]
+    prompt_str = f"{NOW_PROMPT}  # {html.unescape(NOW_COMMENT)}"
+    out.append(f'<rect x="{px_+0.5}" y="{pr-30.5}" width="{pw-1}" height="44" rx="8" fill="{BG}" stroke="{LINE}"/>')
+    out.append(svg_text(px_ + 22, pr, "&gt;", ACC, 15, 700))
+    out.append(typed_line(px_ + 46, pr, prompt_str, 14, 2.2))
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- Stat cards
+
+def _card(x, y, w, h, title, idx, t0, glow=False):
+    glow_rect = f'<rect x="{x+0.5}" y="{y+0.5}" width="{w-1}" height="{h-1}" rx="10" fill="url(#cardGlow)"/>' if glow else ""
+    return (
+        f'<rect x="{x+0.5}" y="{y+0.5}" width="{w-1}" height="{h-1}" rx="10" fill="{CARD_BG}" stroke="{LINE}"/>'
+        + glow_rect
+        + rise(
+            svg_text(x + 20, y + 30, title, DIM, 11, extra=' letter-spacing="2"')
+            + svg_text(x + w - 20, y + 30, f"0{idx}", MID, 11, anchor="end"),
+            t0,
+            dy=4,
+        )
+    )
+
+
+def _odometer(x, y, number, size, t0, uid, color=WHITE):
+    s = f"{number:,}"
+    cw, lh = size * 0.62, size * 1.1
+    g = [
+        f'<clipPath id="{uid}"><rect x="{x-2}" y="{y-size*0.95:.1f}" width="{len(s)*cw+6:.1f}" height="{size*1.08:.1f}"/></clipPath>',
+        f'<g clip-path="url(#{uid})" font-size="{size}" font-weight="700" fill="{color}">',
+    ]
+    for i, ch in enumerate(s):
+        cx = x + i * cw
+        if not ch.isdigit():
+            g.append(svg_text(cx, y, ch, color, size, 700))
+            continue
+        d = int(ch)
+        stack = list(range(10)) * 2 + list(range(d + 1))
+        col = "".join(svg_text(cx, y + k * lh, str(n), color, size, 700) for k, n in enumerate(stack))
+        end = -(len(stack) - 1) * lh
+        g.append(
+            f'<g transform="translate(0 0)">{col}'
+            f'<animateTransform attributeName="transform" type="translate" from="0 0" to="0 {end:.1f}" '
+            f'begin="{t0 + i*0.08:.2f}s" dur="{1.6 + i*0.12:.2f}s" fill="freeze" calcMode="spline" '
+            f'keyTimes="0;1" keySplines="0.15 0.6 0.1 1"/></g>'
+        )
+    g.append("</g>")
+    return "".join(g)
+
+
+def _bars(x, y, w, h, values, t0):
+    top = max(values) or 1
+    bw = w / len(values)
+    g = []
+    for i, v in enumerate(values):
+        bh = max(v / top * h, 2.5)
+        is_peak = v == top and v > 0
+        fill = ACC if is_peak else ("#3d2954" if v else "#1e182b")
+        filt = ' filter="url(#barGlow)"' if is_peak else ""
+        b = t0 + i * 0.022
+        g.append(
+            f'<rect x="{x + i*bw + 1:.1f}" y="{y+h}" width="{max(2.0, bw-2):.1f}" height="0" rx="1.5" fill="{fill}"{filt}>'
+            f'<animate attributeName="height" to="{bh:.1f}" begin="{b:.2f}s" dur="0.6s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/>'
+            f'<animate attributeName="y" to="{y+h-bh:.1f}" begin="{b:.2f}s" dur="0.6s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/></rect>'
+        )
+    return "".join(g)
 
 
 def compute_top_languages(lang_totals):
@@ -481,61 +597,84 @@ def compute_top_languages(lang_totals):
     for idx in order[:remainder]:
         floors[idx] += 1
 
-    # Drop 0% trailing languages unless all are 0
     result = [(raw_entries[i][0], raw_entries[i][1], floors[i], raw_entries[i][2]) for i in range(len(raw_entries))]
     non_zero = [entry for entry in result if entry[2] > 0]
     return non_zero or result
 
 
-def donut_segments_svg(langs, cx, cy, r=48, stroke_w=11):
-    circ = 2 * math.pi * r
-    offset = 0.0
-    gap = 2.0
-    parts = [
-        f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#161f29" stroke-width="{stroke_w}"/>'
-    ]
-    for _, pct, _, color in langs:
-        seg = max(0.0, (pct / 100.0) * circ - gap)
-        parts.append(
-            f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" '
-            f'stroke-width="{stroke_w}" stroke-dasharray="{seg:.2f} {circ - seg:.2f}" '
-            f'stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {cx} {cy})"/>'
+def card_contrib(x, y, w, h, contrib, t0):
+    weeks = contrib["weekly"]
+    g = [_card(x, y, w, h, "CONTRIBUTIONS", 1, t0, glow=True)]
+    g.append(_odometer(x + 20, y + 98, contrib["total"], 52, t0 + 0.2, "od1"))
+    g.append(rise(svg_text(x + 22, y + 124, f"last 365 days · {contrib['active_days']} active", DIM, 12), t0 + 0.6))
+    g.append(_bars(x + 20, y + 150, w - 40, h - 184, weeks, t0 + 0.4))
+    g.append(
+        rise(
+            svg_text(x + 20, y + h - 16, "52 weeks", MID, 10)
+            + svg_text(x + w - 20, y + h - 16, f"peak {contrib['peak_week']}/wk", ACC_GLOW, 10, anchor="end"),
+            t0 + 1.5,
         )
-        offset += (pct / 100.0) * circ
-    return "\n".join(parts)
+    )
+    return "".join(g)
 
 
-def weekly_bars_svg(weekly, x0, y_bottom, total_w, max_h):
-    n = len(weekly)
-    peak = max(weekly) if weekly and max(weekly) > 0 else 1
-    step = total_w / max(1, n)
-    bar_w = max(2.0, step - 1.8)
-    parts = []
-    for i, v in enumerate(weekly):
-        bx = x0 + i * step
-        bh = 2.5 if v == 0 else max(4.0, (v / peak) * max_h)
-        by = y_bottom - bh
-        is_peak = v == peak and peak > 0
-        if is_peak:
-            fill = "#63f0cf"
-        elif v == 0:
-            fill = "#19222d"
-        else:
-            intensity = v / peak
-            fill = lerp_hex("#224956", "#42b5a8", intensity)
-        parts.append(f'  <rect x="{bx:.2f}" y="{by:.2f}" width="{bar_w:.2f}" height="{bh:.2f}" rx="1" fill="{fill}"/>')
-    return "\n".join(parts)
+def card_langs(x, y, w, h, repos, lang_totals, t0):
+    langs = compute_top_languages(lang_totals)
+    g = [_card(x, y, w, h, "LANGUAGES", 2, t0)]
+    cx, cy, r = x + 92, y + 20 + h / 2, 58
+    circ = 2 * math.pi * r
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{LINE}" stroke-width="14"/>')
+    start = 0.0
+    ly_start = y + (108 if len(langs) <= 3 else 92)
+    for i, (name, pct, pct_int, col) in enumerate(langs):
+        seg = circ * pct / 100.0
+        b = t0 + 0.3 + i * 0.25
+        g.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="14" '
+            f'stroke-dasharray="0 {circ:.1f}" stroke-dashoffset="{-start:.1f}" transform="rotate(-90 {cx} {cy})">'
+            f'<animate attributeName="stroke-dasharray" to="{max(seg-3,1):.1f} {circ:.1f}" begin="{b:.2f}s" dur="0.5s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.3 0.7 0.3 1"/></circle>'
+        )
+        start += seg
+        ly = ly_start + i * 28
+        short = name if len(name) <= 11 else name[:10] + "…"
+        g.append(
+            rise(
+                f'<rect x="{x+182}" y="{ly-9}" width="9" height="9" rx="2" fill="{col}"/>'
+                + svg_text(x + 198, ly, html.escape(short), TEXT if i == 0 else DIM, 13, 700 if i == 0 else None)
+                + svg_text(x + w - 20, ly, f"{pct_int}%", TEXT if i == 0 else DIM, 13, anchor="end"),
+                b,
+            )
+        )
+    lead_name, _, lead_pct, _ = langs[0] if langs else ("Code", 0, 0, ACC)
+    g.append(
+        rise(
+            svg_text(cx, cy + 2, f"{lead_pct}%", WHITE, 22, 700, "middle")
+            + svg_text(cx, cy + 20, html.escape(lead_name.lower()), DIM, 11, anchor="middle"),
+            t0 + 1.2,
+        )
+    )
+    g.append(rise(svg_text(x + 20, y + h - 16, f"{len(repos)} public repos", MID, 10), t0 + 1.5))
+    return "".join(g)
 
 
-def heatmap_svg(days, x0, y0, weeks=16, cell=11.5, gap=3.8):
-    """Render a Sun-Sat aligned 16-week contribution heatmap ending at the latest week."""
+def card_streak(x, y, w, h, contrib, t0):
+    now, best = contrib["current_streak"], contrib["longest_streak"]
+    day_word = "day" if now == 1 else "days"
+    g = [_card(x, y, w, h, "STREAK", 3, t0)]
+    g.append(_odometer(x + 20, y + 98, now, 52, t0 + 0.3, "od3"))
+    nx = x + 24 + len(str(now)) * 52 * 0.62
+    g.append(rise(svg_text(nx, y + 98, day_word, DIM, 16), t0 + 1.0))
+    g.append(
+        rise(
+            svg_text(x + 22, y + 124, f"current · longest {best}d · best day {contrib['best_day']}", DIM, 12),
+            t0 + 0.7,
+        )
+    )
+
+    days = contrib["days"]
     day_map = {dt: cnt for dt, cnt in days}
-    if days:
-        last_dt = datetime.strptime(days[-1][0], "%Y-%m-%d").date()
-    else:
-        last_dt = datetime.now(timezone.utc).date()
-
-    # GitHub week runs Sunday (0) .. Saturday (6)
+    last_dt = datetime.strptime(days[-1][0], "%Y-%m-%d").date() if days else datetime.now(timezone.utc).date()
+    weeks = 26 if w > 500 else 16
     last_sun = last_dt - timedelta(days=(last_dt.weekday() + 1) % 7)
     start_sun = last_sun - timedelta(weeks=weeks - 1)
 
@@ -543,204 +682,99 @@ def heatmap_svg(days, x0, y0, weeks=16, cell=11.5, gap=3.8):
     for col in range(weeks):
         for row in range(7):
             d = start_sun + timedelta(days=col * 7 + row)
-            if d > last_dt:
-                grid_counts.append(None)
-            else:
-                grid_counts.append(day_map.get(d.isoformat(), 0))
+            grid_counts.append(None if d > last_dt else day_map.get(d.isoformat(), 0))
 
     max_c = max((c for c in grid_counts if c is not None), default=1) or 1
-    parts = []
+    gap = (w - 40) / weeks
+    cell = min(gap - 3, (h - 184) / 7 - 3)
     for col in range(weeks):
         for row in range(7):
-            cnt = grid_counts[col * 7 + row]
-            rx = x0 + col * (cell + gap)
-            ry = y0 + row * (cell + gap)
-            if cnt is None:
-                fill = "#0e151d"
-            elif cnt == 0:
-                fill = "#16202a"
+            c = grid_counts[col * 7 + row]
+            if c is None:
+                fill = "#130f1e"
+            elif c == 0:
+                fill = "#1e182b"
             else:
-                t = math.sqrt(cnt / max_c)
+                t = math.sqrt(c / max_c)
                 if t > 0.72:
-                    fill = "#6cf0d0"
+                    fill = ACC_GLOW
                 elif t > 0.45:
-                    fill = "#42bfa9"
+                    fill = ACC
                 elif t > 0.22:
-                    fill = "#2d8a80"
+                    fill = ACC2
                 else:
-                    fill = "#20595a"
-            parts.append(f'  <rect x="{rx:.1f}" y="{ry:.1f}" width="{cell}" height="{cell}" rx="2.4" fill="{fill}"/>')
-    return "\n".join(parts)
-
-
-def generate_stats_wide(contrib, repos, lang_totals):
-    w, h = 900, 276
-    card_w = 276
-    card_h = 240
-    cy = 18
-    c1_x, c2_x, c3_x = 18, 312, 606
-
-    langs = compute_top_languages(lang_totals)
-    top_name, _, top_pct_int, _ = langs[0] if langs else ("Code", 0, 0, "#6ee7c8")
-    bars = weekly_bars_svg(contrib["weekly"], x0=c1_x + 20, y_bottom=cy + 196, total_w=card_w - 40, max_h=80)
-    donut = donut_segments_svg(langs, cx=c2_x + 76, cy=cy + 122, r=46, stroke_w=10.5)
-    hmap = heatmap_svg(contrib["days"], x0=c3_x + 19, y0=cy + 104, weeks=16, cell=11.0, gap=3.9)
-
-    legend_parts = []
-    start_ly = cy + (108 if len(langs) <= 3 else 88)
-    for i, (name, _, pct_int, color) in enumerate(langs):
-        ly = start_ly + i * 22
-        short = name if len(name) <= 10 else name[:9] + "…"
-        legend_parts.append(
-            f'  <rect x="{c2_x + 148}" y="{ly - 8}" width="7.5" height="7.5" rx="1.8" fill="{color}"/>'
+                    fill = "#5b2a86"
+            b = t0 + 0.5 + col * 0.05 + row * 0.015
+            g.append(
+                f'<rect x="{x + 20 + col*gap:.1f}" y="{y + 148 + row*(cell+3):.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="2.2" fill="{fill}" opacity="0">'
+                f'<animate attributeName="opacity" to="1" begin="{b:.2f}s" dur="0.3s" fill="freeze"/></rect>'
+            )
+    g.append(
+        rise(
+            svg_text(x + 20, y + h - 16, f"{weeks} weeks", MID, 10)
+            + svg_text(x + w - 20, y + h - 16, f'less <tspan fill="{ACC}">■</tspan> more', MID, 10, anchor="end"),
+            t0 + 1.5,
         )
-        legend_parts.append(
-            f'  <text x="{c2_x + 162}" y="{ly}" class="mono" font-size="11" fill="#d0d7de" font-weight="{"700" if i==0 else "400"}">{html.escape(short)}</text>'
+    )
+    return "".join(g)
+
+
+def generate_stats(contrib, repos, lang_totals, narrow=False):
+    defs = (
+        f'<radialGradient id="cardGlow" cx="12%" cy="15%" r="75%">'
+        f'<stop offset="0%" stop-color="{ACC}" stop-opacity="0.22"/>'
+        f'<stop offset="50%" stop-color="{ACC2}" stop-opacity="0.08"/>'
+        f'<stop offset="100%" stop-color="{CARD_BG}" stop-opacity="0"/></radialGradient>'
+        f'<filter id="barGlow" x="-40%" y="-20%" width="180%" height="140%">'
+        f'<feGaussianBlur stdDeviation="2.5" result="blur"/>'
+        f'<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    )
+    if narrow:
+        w, gap = 720, 16
+        hs = (300, 250, 300)
+        h = sum(hs) + gap * 4
+        cw = w - 2 * gap
+        body = (
+            card_contrib(gap, gap, cw, hs[0], contrib, 0.2)
+            + card_langs(gap, gap * 2 + hs[0], cw, hs[1], repos, lang_totals, 0.5)
+            + card_streak(gap, gap * 3 + hs[0] + hs[1], cw, hs[2], contrib, 0.8)
         )
-        legend_parts.append(
-            f'  <text x="{c2_x + card_w - 20}" y="{ly}" text-anchor="end" class="mono" font-size="11" fill="{"#f0f6fc" if i==0 else "#8b949e"}" font-weight="{"700" if i==0 else "400"}">{pct_int}%</text>'
+    else:
+        w, h, gap = 1128, 330, 16
+        cw = (w - gap * 4) / 3
+        body = (
+            card_contrib(gap, gap, cw, h - 2 * gap, contrib, 0.2)
+            + card_langs(gap * 2 + cw, gap, cw, h - 2 * gap, repos, lang_totals, 0.5)
+            + card_streak(gap * 3 + cw * 2, gap, cw, h - 2 * gap, contrib, 0.8)
         )
-    legend_svg = "\n".join(legend_parts)
-
-    total_str = f"{contrib['total']:,}"
-    repo_count = len(repos)
-    day_word = "day" if contrib["current_streak"] == 1 else "days"
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub statistics cards: contributions, languages, and streak">
-  <defs>
-    <style>
-      .mono {{ font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }}
-    </style>
-  </defs>
-
-  <!-- Outer container -->
-  <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="#06090e" stroke="#1e2631" stroke-width="1.2"/>
-
-  <!-- Card 01: CONTRIBUTIONS -->
-  <rect x="{c1_x}" y="{cy}" width="{card_w}" height="{card_h}" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{c1_x + 20}" y="{cy + 26}" class="mono" font-size="9.5" fill="#707b87" letter-spacing="1.4">CONTRIBUTIONS</text>
-  <text x="{c1_x + card_w - 20}" y="{cy + 26}" text-anchor="end" class="mono" font-size="9.5" fill="#4f5966">01</text>
-  <text x="{c1_x + 20}" y="{cy + 76}" class="mono" font-size="38" font-weight="700" fill="#f0f6fc" letter-spacing="-1">{total_str}</text>
-  <text x="{c1_x + 20}" y="{cy + 98}" class="mono" font-size="10.2" fill="#6f7b87">last 365 days · {contrib['active_days']} active</text>
-{bars}
-  <text x="{c1_x + 20}" y="{cy + 221}" class="mono" font-size="9.5" fill="#525d69">52 weeks</text>
-  <text x="{c1_x + card_w - 20}" y="{cy + 221}" text-anchor="end" class="mono" font-size="9.5" fill="#52e0bf">peak {contrib['peak_week']}/wk</text>
-
-  <!-- Card 02: LANGUAGES -->
-  <rect x="{c2_x}" y="{cy}" width="{card_w}" height="{card_h}" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{c2_x + 20}" y="{cy + 26}" class="mono" font-size="9.5" fill="#707b87" letter-spacing="1.4">LANGUAGES</text>
-  <text x="{c2_x + card_w - 20}" y="{cy + 26}" text-anchor="end" class="mono" font-size="9.5" fill="#4f5966">02</text>
-{donut}
-  <text x="{c2_x + 76}" y="{cy + 123}" text-anchor="middle" class="mono" font-size="17" font-weight="700" fill="#f0f6fc">{top_pct_int}%</text>
-  <text x="{c2_x + 76}" y="{cy + 139}" text-anchor="middle" class="mono" font-size="9.5" fill="#7d8895">{html.escape(top_name.lower())}</text>
-{legend_svg}
-  <text x="{c2_x + 20}" y="{cy + 221}" class="mono" font-size="9.5" fill="#525d69">{repo_count} public repos</text>
-
-  <!-- Card 03: STREAK -->
-  <rect x="{c3_x}" y="{cy}" width="{card_w}" height="{card_h}" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{c3_x + 20}" y="{cy + 26}" class="mono" font-size="9.5" fill="#707b87" letter-spacing="1.4">STREAK</text>
-  <text x="{c3_x + card_w - 20}" y="{cy + 26}" text-anchor="end" class="mono" font-size="9.5" fill="#4f5966">03</text>
-  <text x="{c3_x + 20}" y="{cy + 76}" class="mono" font-size="38" font-weight="700" fill="#f0f6fc">{contrib['current_streak']}<tspan font-size="12" font-weight="400" fill="#7d8895" dx="8">{day_word}</tspan></text>
-  <text x="{c3_x + 20}" y="{cy + 95}" class="mono" font-size="9.8" fill="#6f7b87">current · longest {contrib['longest_streak']}d · best day {contrib['best_day']}</text>
-{hmap}
-  <text x="{c3_x + 20}" y="{cy + 221}" class="mono" font-size="9.5" fill="#525d69">16 weeks</text>
-  <text x="{c3_x + card_w - 20}" y="{cy + 221}" text-anchor="end" class="mono" font-size="9.5" fill="#525d69">less <tspan fill="#2d8a80">■</tspan> more</text>
-</svg>
-'''
-
-
-def generate_stats_mobile(contrib, repos, lang_totals):
-    w, h = 460, 692
-    card_w = 428
-    card_h = 212
-    cx = 16
-    langs = compute_top_languages(lang_totals)
-    top_name, _, top_pct_int, _ = langs[0] if langs else ("Code", 0, 0, "#6ee7c8")
-    bars = weekly_bars_svg(contrib["weekly"], x0=cx + 22, y_bottom=186, total_w=card_w - 44, max_h=62)
-    donut = donut_segments_svg(langs, cx=cx + 104, cy=360, r=46, stroke_w=10.5)
-
-    cell_m = 13.5
-    gap_m = 4.2
-    hmap_w = 16 * cell_m + 15 * gap_m
-    hmap = heatmap_svg(contrib["days"], x0=(w - hmap_w) / 2, y0=548, weeks=16, cell=cell_m, gap=gap_m)
-    day_word = "day" if contrib["current_streak"] == 1 else "days"
-
-    legend_parts = []
-    start_ly = 344 if len(langs) <= 3 else 330
-    for i, (name, _, pct_int, color) in enumerate(langs):
-        ly = start_ly + i * 21
-        legend_parts.append(f'  <rect x="206" y="{ly - 8}" width="8" height="8" rx="2" fill="{color}"/>')
-        legend_parts.append(f'  <text x="222" y="{ly}" class="mono" font-size="11.5" fill="#d0d7de">{html.escape(name)}</text>')
-        legend_parts.append(f'  <text x="418" y="{ly}" text-anchor="end" class="mono" font-size="11.5" fill="#f0f6fc">{pct_int}%</text>')
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub statistics cards">
-  <defs>
-    <style>
-      .mono {{ font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }}
-    </style>
-  </defs>
-  <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="#06090e" stroke="#1e2631" stroke-width="1.2"/>
-
-  <!-- Card 01 -->
-  <rect x="{cx}" y="16" width="{card_w}" height="{card_h}" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{cx+20}" y="42" class="mono" font-size="10" fill="#707b87" letter-spacing="1.4">CONTRIBUTIONS</text>
-  <text x="{cx+card_w-20}" y="42" text-anchor="end" class="mono" font-size="10" fill="#4f5966">01</text>
-  <text x="{cx+20}" y="86" class="mono" font-size="36" font-weight="700" fill="#f0f6fc">{contrib['total']:,}</text>
-  <text x="{cx+20}" y="106" class="mono" font-size="10.5" fill="#6f7b87">last 365 days · {contrib['active_days']} active</text>
-{bars}
-  <text x="{cx+20}" y="210" class="mono" font-size="10" fill="#525d69">52 weeks</text>
-  <text x="{cx+card_w-20}" y="210" text-anchor="end" class="mono" font-size="10" fill="#52e0bf">peak {contrib['peak_week']}/wk</text>
-
-  <!-- Card 02 -->
-  <rect x="{cx}" y="242" width="{card_w}" height="{card_h}" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{cx+20}" y="268" class="mono" font-size="10" fill="#707b87" letter-spacing="1.4">LANGUAGES</text>
-  <text x="{cx+card_w-20}" y="268" text-anchor="end" class="mono" font-size="10" fill="#4f5966">02</text>
-{donut}
-  <text x="{cx+104}" y="361" text-anchor="middle" class="mono" font-size="17" font-weight="700" fill="#f0f6fc">{top_pct_int}%</text>
-  <text x="{cx+104}" y="377" text-anchor="middle" class="mono" font-size="9.5" fill="#7d8895">{html.escape(top_name.lower())}</text>
-{chr(10).join(legend_parts)}
-  <text x="{cx+20}" y="436" class="mono" font-size="10" fill="#525d69">{len(repos)} public repos</text>
-
-  <!-- Card 03 -->
-  <rect x="{cx}" y="468" width="{card_w}" height="208" rx="9" fill="#0b0f14" stroke="#1f2733" stroke-width="1"/>
-  <text x="{cx+20}" y="494" class="mono" font-size="10" fill="#707b87" letter-spacing="1.4">STREAK</text>
-  <text x="{cx+card_w-20}" y="494" text-anchor="end" class="mono" font-size="10" fill="#4f5966">03</text>
-  <text x="{cx+20}" y="532" class="mono" font-size="30" font-weight="700" fill="#f0f6fc">{contrib['current_streak']}<tspan font-size="12" font-weight="400" fill="#7d8895" dx="8">{day_word}</tspan></text>
-  <text x="{cx+card_w-20}" y="530" text-anchor="end" class="mono" font-size="10" fill="#6f7b87">longest {contrib['longest_streak']}d · best {contrib['best_day']}</text>
-{hmap}
-</svg>
-'''
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{MONO}" role="img" aria-label="GitHub statistics cards: contributions, languages, and streak">'
+        f'<defs>{defs}</defs>'
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="12" fill="{BG}" stroke="{LINE}"/>'
+        f'{body}</svg>'
+    )
 
 
 def generate_icons(icons_dir):
     os.makedirs(icons_dir, exist_ok=True)
-    frame = (
-        '<rect x="1" y="1" width="42" height="42" rx="9" fill="#0b0f14" '
-        'stroke="#2a3340" stroke-width="1.2"/>'
-    )
-    icons = {
-        "linkedin.svg": f'''<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="LinkedIn">
-  {frame}
-  <text x="22" y="27.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#c9d1d9">in</text>
-</svg>
-''',
-        "mail.svg": f'''<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Email">
-  {frame}
-  <g fill="none" stroke="#c9d1d9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="13" y="15.5" width="18" height="13" rx="2"/>
-    <path d="M14 16.8l8 6 8-6"/>
-  </g>
-</svg>
-''',
-        "github.svg": f'''<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="GitHub">
-  {frame}
-  <path fill="#c9d1d9" d="M22 13.5a8.5 8.5 0 0 0-2.69 16.56c.42.08.58-.18.58-.4v-1.42c-2.36.51-2.86-1.14-2.86-1.14-.39-.98-.94-1.24-.94-1.24-.77-.52.06-.51.06-.51.85.06 1.3.87 1.3.87.75 1.3 1.98.92 2.46.7.08-.55.3-.92.54-1.14-1.88-.21-3.86-.94-3.86-4.18 0-.92.33-1.68.87-2.27-.09-.21-.38-1.07.08-2.24 0 0 .71-.23 2.34.87a8.1 8.1 0 0 1 4.26 0c1.62-1.1 2.33-.87 2.33-.87.46 1.17.17 2.03.09 2.24.54.59.87 1.35.87 2.27 0 3.25-1.99 3.96-3.88 4.17.31.26.58.78.58 1.57v2.33c0 .22.15.49.58.4A8.5 8.5 0 0 0 22 13.5z"/>
-</svg>
-''',
+    glyphs = {
+        "linkedin": '<text x="10" y="15" fill="{c}" font-size="15" font-weight="700" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif">in</text>',
+        "mail": '<rect x="1" y="3.5" width="18" height="13" rx="2" fill="none" stroke="{c}" stroke-width="1.6"/><path d="M2 4.8l8 6 8-6" fill="none" stroke="{c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        "github": '<path fill="{c}" d="M10 1.5a8.5 8.5 0 0 0-2.69 16.56c.42.08.58-.18.58-.4v-1.42c-2.36.51-2.86-1.14-2.86-1.14-.39-.98-.94-1.24-.94-1.24-.77-.52.06-.51.06-.51.85.06 1.3.87 1.3.87.75 1.3 1.98.92 2.46.7.08-.55.3-.92.54-1.14-1.88-.21-3.86-.94-3.86-4.18 0-.92.33-1.68.87-2.27-.09-.21-.38-1.07.08-2.24 0 0 .71-.23 2.34.87a8.1 8.1 0 0 1 4.26 0c1.62-1.1 2.33-.87 2.33-.87.46 1.17.17 2.03.09 2.24.54.59.87 1.35.87 2.27 0 3.25-1.99 3.96-3.88 4.17.31.26.58.78.58 1.57v2.33c0 .22.15.49.58.4A8.5 8.5 0 0 0 10 1.5z"/>',
     }
-    for fname, content in icons.items():
-        with open(os.path.join(icons_dir, fname), "w", encoding="utf-8") as f:
-            f.write(content)
+    s = 52
+    for i, (kind, body) in enumerate(glyphs.items()):
+        delay = 0.3 + i * 0.12
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{s}" height="{s}" viewBox="0 0 {s} {s}" role="img" aria-label="{kind}">'
+            f'<rect x="0.5" y="0.5" width="{s-1}" height="{s-1}" rx="10" fill="{CARD_BG}" stroke="{LINE}"/>'
+            f'<g opacity="0" transform="translate(16 20)">{body.format(c=TEXT)}'
+            f'<animate attributeName="opacity" to="1" begin="{delay:.2f}s" dur="0.5s" fill="freeze"/>'
+            f'<animateTransform attributeName="transform" type="translate" to="16 16" begin="{delay:.2f}s" dur="0.6s" '
+            f'fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/></g></svg>'
+        )
+        with open(os.path.join(icons_dir, f"{kind}.svg"), "w", encoding="utf-8") as f:
+            f.write(svg)
 
 
 def generate_projects_md(repos, updated_label, version_tag):
@@ -776,6 +810,12 @@ def generate_projects_md(repos, updated_label, version_tag):
 </picture>
 </a>
 
+<div align="center">
+
+{TIMELINE_WAVE_MD}
+
+</div>
+
 <p align="center">
   <a href="{LINKEDIN_URL}"><img src="icons/linkedin.svg" width="44" alt="LinkedIn" /></a>
   <a href="{EMAIL_URL}"><img src="icons/mail.svg" width="44" alt="Email" /></a>
@@ -799,6 +839,10 @@ def generate_projects_md(repos, updated_label, version_tag):
 """
 
 
+def ascii_safe(svg: str) -> str:
+    return "".join(c if ord(c) < 128 else f"&#{ord(c)};" for c in svg)
+
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     now_utc = datetime.now(timezone.utc)
@@ -816,18 +860,18 @@ def main():
     )
 
     with open(os.path.join(root, "hero-wide.svg"), "w", encoding="utf-8") as f:
-        f.write(generate_hero_wide(contrib))
+        f.write(ascii_safe(generate_hero(contrib, narrow=False)))
     with open(os.path.join(root, "hero.svg"), "w", encoding="utf-8") as f:
-        f.write(generate_hero_mobile(contrib))
+        f.write(ascii_safe(generate_hero(contrib, narrow=True)))
     with open(os.path.join(root, "stats-wide.svg"), "w", encoding="utf-8") as f:
-        f.write(generate_stats_wide(contrib, repos, lang_totals))
+        f.write(ascii_safe(generate_stats(contrib, repos, lang_totals, narrow=False)))
     with open(os.path.join(root, "stats.svg"), "w", encoding="utf-8") as f:
-        f.write(generate_stats_mobile(contrib, repos, lang_totals))
+        f.write(ascii_safe(generate_stats(contrib, repos, lang_totals, narrow=True)))
     generate_icons(os.path.join(root, "icons"))
     with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as f:
         f.write(generate_projects_md(repos, updated_label, version_tag))
 
-    print(f"All SVGs, icons, and README.md generated successfully ({updated_label})!")
+    print(f"All animated SVGs, icons, and README.md generated successfully ({updated_label})!")
 
 
 if __name__ == "__main__":
